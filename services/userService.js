@@ -15,8 +15,13 @@ exports.uploadUserImageToCloudinary = asyncHandler(async (req, res, next) => {
   if (req.file) {
     console.log("req.body:", req.body);
     console.log("req.files:", req.file);
+
+    // Add transformation parameters for 400x400 square profile image
     const result = await cloudinary.uploader.upload(req.file.path, {
       folder: "users",
+      transformation: [
+        { width: 400, height: 400, crop: "fill", gravity: "face" },
+      ],
     });
 
     // Save URL and public_id in request body
@@ -50,12 +55,9 @@ exports.updateUser = asyncHandler(async (req, res, next) => {
   if (!user) {
     return next(new ApiError(`No document for this id ${req.params.id}`, 404));
   }
-  const document = await User.findByIdAndUpdate(
-    req.params.id,
-    {
-      role: req.body.role,
-    },
-  );
+  const document = await User.findByIdAndUpdate(req.params.id, {
+    role: req.body.role,
+  });
   res.status(200).json({ data: document });
 });
 // @desc    Change user password
@@ -95,7 +97,7 @@ exports.getLoggedUserData = asyncHandler(async (req, res, next) => {
 // @desc    Count users
 // @route   GET /api/v1/users/count
 // @access  Private/Admin
-exports.countUsers = factory.count(User)
+exports.countUsers = factory.count(User);
 
 // @desc    Update logged user password
 // @route   PUT /api/v1/users/updateMyPassword
@@ -193,5 +195,3 @@ exports.activateUser = asyncHandler(async (req, res, next) => {
 
   res.status(200).json({ status: "success", data: null });
 });
-
-
